@@ -411,7 +411,7 @@ pnpm run test
 pnpm run build
 
 # Verify npm package contents
-pnpm pack --dry-run
+npm pack --dry-run
 
 # Publish to npm
 pnpm publish --access public

@@ -1,4 +1,4 @@
-import type { BenchmarkHandle, DevPulseApi } from './types';
+import type { BenchmarkHandle, DevPulseApi } from './core/types';
 
 const noopBenchmark: BenchmarkHandle = {
   step: () => undefined,

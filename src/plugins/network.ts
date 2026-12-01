@@ -45,6 +45,10 @@ export function shouldIgnoreUrl(url: string, patterns: Array<string | RegExp>): 
   return false;
 }
 
+interface HeadersWithForEach {
+  forEach(callback: (value: string, key: string) => void): void;
+}
+
 export function normalizeHeaders(
   rawHeaders: unknown,
   redactSet: Set<string>,
@@ -59,8 +63,8 @@ export function normalizeHeaders(
     result[key] = redactSet.has(lower) ? '[REDACTED]' : value;
   };
 
-  if (typeof (rawHeaders as Headers).forEach === 'function' && !Array.isArray(rawHeaders)) {
-    (rawHeaders as Headers).forEach((value, key) => assignHeader(key, value));
+  if (typeof (rawHeaders as HeadersWithForEach).forEach === 'function' && !Array.isArray(rawHeaders)) {
+    (rawHeaders as HeadersWithForEach).forEach((value, key) => assignHeader(key, value));
     return result;
   }
 
