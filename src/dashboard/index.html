@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevPulse — React Native DevTools</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand">
+            <span class="brand-mark">⚡</span>
+            <span class="brand-name">DevPulse</span>
+            <span class="brand-tag">RN DevTools</span>
+          </div>
+
+          <div class="connection-pill" id="hubStatusPill">
+            <span class="status-dot" id="hubStatusDot"></span>
+            <span id="hubStatusText">Connecting…</span>
+          </div>
+
+          <label class="session-picker">
+            <span class="picker-label">Device</span>
+            <select id="sessionSelect" disabled>
+              <option value="">Waiting for React Native app…</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="topbar-right">
+          <div class="fps-badge" id="fpsBadge" title="JS Thread FPS">
+            <span class="fps-label">JS FPS</span>
+            <span class="fps-value" id="fpsValue">--</span>
+          </div>
+          <button class="btn btn-ghost" id="clearSessionBtn" type="button">
+            Clear View
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <nav class="nav-list" id="navList">
+            <button class="nav-item active" data-tab="timeline" type="button">
+              <span>Timeline</span>
+              <span class="nav-count" id="countTimeline">0</span>
+            </button>
+            <button class="nav-item" data-tab="network" type="button">
+              <span>Network</span>
+              <span class="nav-count" id="countNetwork">0</span>
+            </button>
+            <button class="nav-item" data-tab="inspector" type="button">
+              <span>Inspector</span>
+              <span class="nav-count" id="countInspector">0</span>
+            </button>
+            <button class="nav-item" data-tab="storage" type="button">
+              <span>Storage</span>
+              <span class="nav-count" id="countStorage">0</span>
+            </button>
+            <button class="nav-item" data-tab="state" type="button">
+              <span>State &amp; Perf</span>
+              <span class="nav-count" id="countState">0</span>
+            </button>
+            <button class="nav-item" data-tab="commands" type="button">
+              <span>Commands</span>
+              <span class="nav-count" id="countCommands">0</span>
+            </button>
+          </nav>
+
+          <div class="sidebar-footer">
+            <div class="hint-title">Quick Setup</div>
+            <code class="hint-code">setupDevPulse({ appName: 'App' })</code>
+          </div>
+        </aside>
+
+        <main class="main-content">
+          <!-- Timeline View -->
+          <section class="tab-panel active" id="tab-timeline">
+            <div class="panel-toolbar">
+              <input
+                id="timelineSearch"
+                class="input"
+                type="search"
+                placeholder="Filter logs, URLs, stores, errors…"
+              />
+              <div class="chip-group" id="timelineFilters">
+                <button class="chip active" data-filter="all" type="button">All</button>
+                <button class="chip" data-filter="log" type="button">Logs</button>
+                <button class="chip" data-filter="network" type="button">Network</button>
+                <button class="chip" data-filter="state" type="button">State</button>
+                <button class="chip" data-filter="error" type="button">Errors</button>
+                <button class="chip" data-filter="benchmark" type="button">Benchmarks</button>
+                <button class="chip" data-filter="custom" type="button">Custom</button>
+              </div>
+            </div>
+            <div class="timeline-list" id="timelineList"></div>
+          </section>
+
+          <!-- Network View -->
+          <section class="tab-panel" id="tab-network">
+            <div class="panel-toolbar">
+              <input
+                id="networkSearch"
+                class="input"
+                type="search"
+                placeholder="Filter requests by URL, method, status, GraphQL op…"
+              />
+              <div class="chip-group" id="networkMethodFilter">
+                <button class="chip active" data-method="ALL" type="button">All</button>
+                <button class="chip" data-method="GET" type="button">GET</button>
+                <button class="chip" data-method="POST" type="button">POST</button>
+                <button class="chip" data-method="PUT" type="button">PUT</button>
+                <button class="chip" data-method="DELETE" type="button">DELETE</button>
+                <button class="chip" data-method="ERR" type="button">Errors</button>
+              </div>
+            </div>
+            <div class="split-pane">
+              <div class="split-left network-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Method</th>
+                      <th>Status</th>
+                      <th>URL / Operation</th>
+                      <th>Time</th>
+                      <th>Size</th>
+                    </tr>
+                  </thead>
+                  <tbody id="networkTableBody"></tbody>
+                </table>
+              </div>
+              <div class="split-right" id="networkDetailPane">
+                <div class="empty-state">Select a network request to inspect headers and payloads.</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Element Inspector View -->
+          <section class="tab-panel" id="tab-inspector">
+            <div class="panel-toolbar">
+              <button class="btn btn-primary" id="toggleInspectModeBtn" type="button">
+                Touch to Inspect: OFF
+              </button>
+              <button class="btn btn-ghost" id="refreshTreeBtn" type="button">
+                Refresh Tree
+              </button>
+              <button class="btn btn-ghost" id="clearHighlightBtn" type="button">
+                Clear Highlight
+              </button>
+              <button class="btn btn-ghost" id="clearStyleOverridesBtn" type="button">
+                Reset Styles
+              </button>
+              <input
+                id="inspectorSearch"
+                class="input"
+                type="search"
+                placeholder="Search components or host views…"
+              />
+            </div>
+            <div class="split-pane">
+              <div class="split-left tree-container" id="inspectorTreePane">
+                <div class="empty-state">
+                  Wrap your app in <code>&lt;DevPulseInspectorRoot&gt;</code> and click Refresh Tree.
+                </div>
+              </div>
+              <div class="split-right" id="inspectorDetailPane">
+                <div class="empty-state">Select an element from the tree or tap on the device.</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Storage View -->
+          <section class="tab-panel" id="tab-storage">
+            <div class="panel-toolbar">
+              <button class="btn btn-primary" id="refreshStorageBtn" type="button">
+                Refresh Storage
+              </button>
+              <button class="btn btn-ghost" id="newStorageKeyBtn" type="button">
+                + Add Key
+              </button>
+              <button class="btn btn-danger" id="clearStorageBtn" type="button">
+                Clear All
+              </button>
+              <input
+                id="storageSearch"
+                class="input"
+                type="search"
+                placeholder="Search storage keys…"
+              />
+            </div>
+            <div class="split-pane">
+              <div class="split-left">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Key</th>
+                      <th>Value Preview</th>
+                    </tr>
+                  </thead>
+                  <tbody id="storageTableBody"></tbody>
+                </table>
+              </div>
+              <div class="split-right" id="storageDetailPane">
+                <div class="empty-state">
+                  Pass <code>storage: createAsyncStorageAdapter(AsyncStorage)</code> to inspect keys.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- State & Perf View -->
+          <section class="tab-panel" id="tab-state">
+            <div class="state-perf-grid">
+              <div class="card">
+                <div class="card-header">
+                  <h3>JS Thread Performance</h3>
+                  <span class="muted" id="perfStatsLabel">Waiting for samples…</span>
+                </div>
+                <div class="sparkline-wrap">
+                  <svg id="fpsSparkline" viewBox="0 0 420 90" preserveAspectRatio="none"></svg>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Benchmarks</h3>
+                </div>
+                <div id="benchmarksList" class="stack-list">
+                  <div class="empty-state compact">No benchmarks recorded yet.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card state-card">
+              <div class="card-header">
+                <h3>State Snapshots</h3>
+              </div>
+              <div class="split-pane state-split">
+                <div class="split-left" id="stateListPane">
+                  <div class="empty-state compact">No state updates recorded yet.</div>
+                </div>
+                <div class="split-right" id="stateDetailPane">
+                  <div class="empty-state compact">Select a snapshot to inspect state payload.</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Commands View -->
+          <section class="tab-panel" id="tab-commands">
+            <div class="panel-toolbar">
+              <span class="muted">Custom commands registered via <code>devPulse.registerCommand()</code></span>
+            </div>
+            <div class="commands-grid" id="commandsGrid">
+              <div class="empty-state">No custom commands registered by this session yet.</div>
+            </div>
+            <div class="card command-output-card">
+              <div class="card-header">
+                <h3>Command Output</h3>
+              </div>
+              <pre class="code-block" id="commandOutputPre">Run a command to view its output.</pre>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

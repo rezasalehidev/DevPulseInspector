@@ -1,0 +1,109 @@
+{
+  "name": "react-native-devpulse",
+  "version": "0.1.0",
+  "description": "Zero-native-dependency React Native developer tools: WebSocket CLI & browser dashboard for network inspection, element/fiber inspection, storage editing, logs, state, and custom commands.",
+  "keywords": [
+    "react-native",
+    "expo",
+    "devtools",
+    "debugger",
+    "reactotron",
+    "network-inspector",
+    "element-inspector",
+    "async-storage",
+    "performance",
+    "developer-tools"
+  ],
+  "license": "MIT",
+  "author": "rezasalehidev <rezasalehidev@gmail.com>",
+  "homepage": "https://github.com/rezasalehidev/DevPulseInspector#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rezasalehidev/DevPulseInspector.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rezasalehidev/DevPulseInspector/issues"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "devpulse": "./dist/cli/index.cjs",
+    "rn-devpulse": "./dist/cli/index.cjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./network": {
+      "types": "./dist/plugins/network.d.ts",
+      "import": "./dist/plugins/network.js",
+      "require": "./dist/plugins/network.cjs"
+    },
+    "./inspector": {
+      "types": "./dist/plugins/inspector/index.d.ts",
+      "import": "./dist/plugins/inspector/index.js",
+      "require": "./dist/plugins/inspector/index.cjs"
+    },
+    "./storage": {
+      "types": "./dist/plugins/storage.d.ts",
+      "import": "./dist/plugins/storage.js",
+      "require": "./dist/plugins/storage.cjs"
+    },
+    "./noop": {
+      "types": "./dist/noop.d.ts",
+      "import": "./dist/noop.js",
+      "require": "./dist/noop.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "pnpm run clean && pnpm run typecheck && pnpm run test && pnpm run build"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-native": "^0.73.0",
+    "@types/ws": "^8.5.13",
+    "react": "^18.3.1",
+    "react-native": "^0.76.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-native": ">=0.72.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
+  }
+}
